@@ -22,6 +22,8 @@ Dependabot keeps native branch names; only its branch-name check is exempt. Week
 
 Keep progress in Git and Issues, current behavior in `docs/features/`, canonical language in `GLOSSARY.md` only when needed, and consequential architectural rationale in `docs/adr/` only when a real decision needs preserving.
 
+Before native tooltip, material, motion or update-retention checks, read [Linen tray verification](https://github.com/Hezric/Linen/blob/main/docs/verification.md).
+
 ## Delivery closeout
 
 Finish authorized integration, release, distribution, installation and readback before ending. Close completed issues with evidence, safely remove owned temporary branches and test resources by exact identity, and synchronize both READMEs with the delivered result. Confirm merged PRs or main reachability before branch deletion; preserve unmerged work and unrelated resources.
@@ -30,7 +32,11 @@ When whole-repository closeout is explicitly requested, inventory every open iss
 
 ## Release
 
-Release only on explicit user instruction. The single `Release due` issue is advisory: security/breaking change, five user-visible changes, or one after 30 days. Merge product changes separately, using descriptive scoped Conventional Commit PR titles and implementation details in the PR body. Keep `chore(release): vX.Y.Z` PRs and commits limited to version bumps, changelog updates and lockfile version fields; preserve merged history. Use git-cliff with `cliff.toml` and update the version fields in `package.json`, `package-lock.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock`, and `src-tauri/tauri.conf.json` together. After the tested squash merge, verify its signature and create a signed annotated immutable `vX.Y.Z` tag. The release workflow validates the source, builds portable archives with dependency notices, and publishes changelog notes and SHA256. Verify the downloaded artifacts and signatures before reporting a release.
+Release only on explicit user instruction. The single `Release due` issue is advisory: security/breaking change, five user-visible changes, or one after 30 days. Ship an immediate change with its version bump and changelog in the same PR under a descriptive scoped Conventional Commit title. A release without an accompanying change uses a separate `chore(release): vX.Y.Z` PR containing only version bumps, changelog updates and lockfile version fields. Preserve merged history and never move an existing tag. Use git-cliff with `cliff.toml` and update the version fields in `package.json`, `package-lock.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock`, and `src-tauri/tauri.conf.json` together. After the tested squash merge, verify its signature and create a signed annotated immutable `vX.Y.Z` tag. The release workflow validates the source, builds portable archives with dependency notices, and publishes changelog notes and SHA256. Verify the downloaded artifacts and signatures before reporting a release.
 
 
-Shared shell, UI and build tooling come from the GitHub-tagged [Linen](https://github.com/Hezric/Linen) packages. Keep audio/network state here; fix shared shell behavior at its library owner. Frontend commands run through Vite+; use `vp exec tauri build --ci --no-bundle -- --locked` for the production binary.
+Shared shell, UI and build tooling come from the GitHub-tagged [Linen](https://github.com/Hezric/Linen) packages. Keep audio/network state here; fix shared shell behavior at its library owner. Frontend commands run through Vite+; use `vp run build:app` for the production binary.
+
+## Local build cache
+
+Run local Cargo and Tauri build/check/test commands through `pwsh -NoProfile -File scripts/with-build-cache.ps1 <tool> <arguments>`. See [build cache](docs/features/build-cache.md); final binaries keep their usual paths.
