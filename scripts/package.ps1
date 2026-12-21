@@ -30,14 +30,14 @@ foreach ($source in @('LICENSE','node_modules/@tauri-apps/api/LICENSE-MIT')) {
 $encoding = [Text.UTF8Encoding]::new($false)
 $noticeIndex = [IO.File]::ReadAllText((Join-Path $projectRoot 'THIRD-PARTY-NOTICES.md')).Replace('(assets/fluent-v1/LICENSE)','(Fluent-LICENSE.txt)').Replace('(public/fonts/Inter-LICENSE.txt)','(Inter-LICENSE.txt)').Replace('(public/fonts/NotoSansSC-LICENSE.txt)','(NotoSansSC-LICENSE.txt)')
 [IO.File]::WriteAllText((Join-Path $licenseRoot 'THIRD-PARTY-NOTICES.md'), $noticeIndex, $encoding)
-foreach ($readme in @('README.md','README_zh-Hans.md')) {
+foreach ($readme in @('README.md','README.zh-CN.md')) {
     $text = [IO.File]::ReadAllText((Join-Path $projectRoot $readme)).Replace('](LICENSE)','](licenses/THIRD-PARTY-LICENSES.html)').Replace('](THIRD-PARTY-NOTICES.md)','](licenses/THIRD-PARTY-NOTICES.md)').Replace('](CONTRIBUTING.md)',"](https://github.com/Hezric/Homing/blob/v$version/CONTRIBUTING.md)").Replace('](docs/features/wifi-reconnect.md)',"](https://github.com/Hezric/Homing/blob/v$version/docs/features/wifi-reconnect.md)")
     $text = $text.Replace('](https://github.com/Hezric/Homing/blob/main/LICENSE)','](licenses/THIRD-PARTY-LICENSES.html)').Replace('](https://github.com/Hezric/Homing/blob/main/THIRD-PARTY-NOTICES.md)','](licenses/THIRD-PARTY-NOTICES.md)')
     [IO.File]::WriteAllText((Join-Path $packageRoot $readme), $text, $encoding)
 }
 $imageRoot = Join-Path $packageRoot 'docs/images'
 New-Item -ItemType Directory -Force -Path $imageRoot | Out-Null
-Copy-Item -LiteralPath 'docs/images/flyout.png' -Destination $imageRoot
+Copy-Item -LiteralPath 'docs/images/flyout.en.png','docs/images/flyout.zh-CN.png' -Destination $imageRoot
 $archive = Join-Path $projectRoot "dist/Homing-$version-windows-x64.zip"
 Compress-Archive -LiteralPath $packageRoot -DestinationPath $archive -Force
 Write-Output $archive
