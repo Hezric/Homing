@@ -1,0 +1,10 @@
+name: Dependabot auto-merge
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  enable:
+    uses: Hezric/Linen/.github/workflows/dependabot-automerge.yml@v0.3.3

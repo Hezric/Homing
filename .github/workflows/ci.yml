@@ -1,0 +1,96 @@
+name: CI
+on:
+  push:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - edited
+permissions:
+  contents: read
+  pull-requests: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  scope:
+    uses: Hezric/Linen/.github/workflows/change-scope.yml@v0.3.3
+    with:
+      documentation-files: |
+        AGENTS.md
+        CONTRIBUTING.md
+        docs/features/wifi-reconnect.md
+        docs/features/build-cache.md
+  verify:
+    needs: scope
+    if: needs.scope.outputs.docs-only != 'true'
+    uses: Hezric/Linen/.github/workflows/windows-checks.yml@v0.3.3
+    with:
+      manifest: src-tauri/Cargo.toml
+      frontend: true
+      build-command: vp exec tauri build --ci --no-bundle -- --locked
+  browser:
+    needs: scope
+    if: needs.scope.outputs.docs-only != 'true'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: voidzero-dev/setup-vp@v1.22.0
+        with:
+          version: 1.4.0
+          run-install: false
+      - run: vp install --frozen-lockfile
+      - run: vp exec playwright install chromium
+      - name: Generate tray artwork and system comparison font
+        shell: pwsh
+        run: |
+          vp run icons
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $fontRoot = Join-Path $env:RUNNER_TEMP 'segoe-fluent-icons'
+          Invoke-WebRequest 'https://download.microsoft.com/download/e67899fc-9e91-433c-91c6-876b3b98d787/Segoe-Fluent-Icons.zip' -OutFile "$fontRoot.zip"
+          Expand-Archive "$fontRoot.zip" $fontRoot
+          $font = Get-ChildItem $fontRoot -Recurse -Filter '*.ttf' | Select-Object -First 1
+          if (!$font) { throw 'Segoe Fluent Icons font missing' }
+          "FLUENT_ICONS_FONT=$($font.FullName)" >> $env:GITHUB_ENV
+      - run: vp run test:browser
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: flyout-geometry
+          path: |
+            playwright-results/
+            assets/tray-*.svg
+            src-tauri/icons/
+            src-tauri/src/tray_assets.rs
+  build-cache:
+    needs: scope
+    if: needs.scope.outputs.docs-only != 'true'
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: dtolnay/rust-toolchain@stable
+      - run: pwsh -NoProfile -File scripts/test-build-cache.ps1
+  test:
+    needs: [scope, verify, browser, build-cache]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          DOCS_ONLY: ${{ needs.scope.outputs.docs-only }}
+        run: |
+          test '${{ needs.scope.result }}' = success
+          expected=success
+          if [[ "$DOCS_ONLY" == true ]]; then expected=skipped; fi
+          for result in '${{ needs.verify.result }}' '${{ needs.browser.result }}' '${{ needs.build-cache.result }}'; do
+            test "$result" = "$expected"
+          done
+  policy-check:
+    uses: Hezric/Linen/.github/workflows/project-policy.yml@v0.3.3
+  policy:
+    needs: policy-check
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: test '${{ needs.policy-check.result }}' = success
