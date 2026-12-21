@@ -1,6 +1,6 @@
 # Homing
 
-Homing is a Windows-only Rust + Tauri tray app. Public source, issues, commits, and documentation are English. Keep `README_zh-Hans.md` synchronized with the authoritative English README.
+Homing is a Windows-only Rust + Tauri tray app. Public source, issues, commits, and documentation are English. Keep `README.zh-CN.md` synchronized with the authoritative English README.
 
 ## Safety and behavior
 
@@ -14,7 +14,7 @@ Homing is a Windows-only Rust + Tauri tray app. Public source, issues, commits, 
 
 GitHub Issues in `Hezric/Homing` is the tracker. Specifications are parent issues and tickets are native sub-issues. Labels: `ready-for-agent`, `in-progress`, `blocked`, `done`. Close accepted work with its PR/commit and evidence.
 
-Use short-lived `<type>/<short-desc>` branches and one squash PR per coherent change. Every commit and PR title follows scoped Conventional Commits in `cchk.toml`, lowercase where meaning permits. First commit: `chore(repo): initial commit`. Sign commits and release tags. If signing is unavailable, retain work locally and restore signatures before publishing.
+Use short-lived `<type>/<short-desc>` branches and one squash PR per coherent change. Every commit and PR title follows scoped Conventional Commits in `cchk.toml`, lowercase where meaning permits. Use a scoped `feat` for the initial product. Sign commits and release tags. If signing is unavailable, retain work locally and restore signatures before publishing.
 
 GitHub CI is the test authority. Local runs are builds and simulated tests. Install missing development tools through Scoop. Run the CI commands in `.github/workflows/ci.yml` before delivery. Required job names are `test` and `policy`. Main stays signed and linear, with strict current checks and no force pushes, deletion, or bypass actors. A direct update requires that exact signed SHA to have passed CI on another branch against current main. Rebase stale branches locally and re-sign; use `--force-with-lease` only on a development branch. Maintainers squash-merge with the PR title and body, verify GitHub's resulting signature, and delete merged branches.
 
@@ -32,7 +32,7 @@ When whole-repository closeout is explicitly requested, inventory every open iss
 
 ## Release
 
-Release only on explicit user instruction. The single `Release due` issue is advisory: security/breaking change, five user-visible changes, or one after 30 days. Ship an immediate change with its version bump and changelog in the same PR under a descriptive scoped Conventional Commit title. A release without an accompanying change uses a separate `chore(release): vX.Y.Z` PR containing only version bumps, changelog updates and lockfile version fields. Preserve merged history and never move an existing tag. Use git-cliff with `cliff.toml` and update the version fields in `package.json`, `package-lock.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock`, and `src-tauri/tauri.conf.json` together. After the tested squash merge, verify its signature and create a signed annotated immutable `vX.Y.Z` tag. The release workflow validates the source, builds portable archives with dependency notices, and publishes changelog notes and SHA256. Verify the downloaded artifacts and signatures before reporting a release.
+Release only on explicit user instruction. The single `Release due` issue is advisory: security/breaking change, five user-visible changes, or one after 30 days. Ship an immediate change with its version bump and changelog in the same PR under a descriptive scoped Conventional Commit title. A release without an accompanying change uses a separate `chore(release): prepare the release` PR containing only version bumps, changelog updates and lockfile version fields. Preserve merged history and never move an existing tag. Use git-cliff with `cliff.toml` and update the version fields in `package.json`, `package-lock.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock`, and `src-tauri/tauri.conf.json` together. After the tested squash merge, verify its signature and create a signed annotated immutable `vX.Y.Z` tag. The release workflow validates the source, builds portable archives with dependency notices, and publishes changelog notes and SHA256. Verify the downloaded artifacts and signatures before reporting a release.
 
 
 Shared shell, UI and build tooling come from the GitHub-tagged [Linen](https://github.com/Hezric/Linen) packages. Keep audio/network state here; fix shared shell behavior at its library owner. Frontend commands run through Vite+; use `vp run build:app` for the production binary.
@@ -40,3 +40,7 @@ Shared shell, UI and build tooling come from the GitHub-tagged [Linen](https://g
 ## Local build cache
 
 Run local Cargo and Tauri build/check/test commands through `pwsh -NoProfile -File scripts/with-build-cache.ps1 <tool> <arguments>`. See [build cache](docs/features/build-cache.md); final binaries keep their usual paths.
+
+## Product checks
+
+Run `python tools/product_policy.py` before delivery. Keep headers within 72 characters and aim for 50. Use lowercase prose, preserve brand casing and reserve backticks for technical tokens. Explain one change in a sentence or list multiple changes with `- ` bullets. Keep both README languages synchronized.
