@@ -1433,7 +1433,7 @@ checksum = "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70"
 
 [[package]]
 name = "homing"
-version = "0.5.2"
+version = "0.5.3"
 dependencies = [
  "linen-tray",
  "serde",
@@ -1962,8 +1962,8 @@ dependencies = [
 
 [[package]]
 name = "linen-tray"
-version = "0.3.2"
-source = "git+https://github.com/Hezric/Linen.git?tag=v0.3.2#724205c320eb9171bd4d2588742c1f854ae6a368"
+version = "0.3.3"
+source = "git+https://github.com/Hezric/Linen.git?tag=v0.3.3#988a1afffe776e617e0113cc1da5ceb94bd6b771"
 dependencies = [
  "serde",
  "tauri",
