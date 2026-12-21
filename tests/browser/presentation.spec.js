@@ -4,10 +4,10 @@ import metadata from '../../package.json' with { type: 'json' };
 import { states } from '../../scripts/tray-art.mjs';
 const { name } = metadata;
 
-test('README shows the real mock flyout in both themes', async ({ browser }, info) => {
+for (const lang of ['en', 'zh-CN']) test(`README shows the real mock flyout in both themes (${lang})`, async ({ browser }, info) => {
   const context = await browser.newContext({
     viewport: { width: 392, height: 640 }, deviceScaleFactor: 2,
-    reducedMotion: 'reduce', locale: 'en-US', timezoneId: 'UTC',
+    reducedMotion: 'reduce', locale: lang, timezoneId: 'UTC',
   });
   try {
     const page = await context.newPage();
@@ -15,12 +15,11 @@ test('README shows the real mock flyout in both themes', async ({ browser }, inf
     page.on('pageerror', error => errors.push(error.message));
     const pictures = [];
     for (const theme of ['light', 'dark']) {
-      await page.goto(`${info.project.use.baseURL}/?theme=${theme}&lang=en${name === 'homing' ? '&view=settings' : ''}`);
+      await page.goto(`${info.project.use.baseURL}/?theme=${theme}&lang=${lang}&state=connected`);
       await page.evaluate(() => document.fonts.ready);
       await page.addStyleTag({ content: ':root { background: #e7e9ec; }' });
       if (name === 'homing') {
-        await page.getByRole('combobox').fill('Wi-Fi');
-        await expect(page.getByRole('option')).toHaveCount(3);
+        await expect(page.locator('.flyout')).toContainText('Home Wi-Fi');
       } else {
         await expect(page.locator('#main-devices .device-row')).toHaveCount(3);
       }
@@ -29,13 +28,13 @@ test('README shows the real mock flyout in both themes', async ({ browser }, inf
       const box = await page.locator('.flyout').boundingBox();
       const y = Math.max(0, Math.floor(box.y - 20));
       const png = await page.screenshot({ clip: { x: 0, y, width: 392, height: 640 - y } });
-      pictures.push(`<figure><figcaption>${theme === 'light' ? 'Light' : 'Dark'}</figcaption><img width="392" src="data:image/png;base64,${png.toString('base64')}"></figure>`);
+      pictures.push(`<figure><figcaption>${lang === 'zh-CN' ? (theme === 'light' ? '浅色' : '深色') : (theme === 'light' ? 'Light' : 'Dark')}</figcaption><img width="392" src="data:image/png;base64,${png.toString('base64')}"></figure>`);
     }
     expect(errors).toEqual([]);
     await page.setViewportSize({ width: 864, height: 700 });
     await page.setContent(`<style>body{margin:0;background:#e7e9ec}main{display:flex;gap:16px;padding:24px 32px 20px;width:864px;box-sizing:border-box}figure{margin:0;width:392px}figcaption{font:12px/20px system-ui;color:#58606b;letter-spacing:.08em;padding:0 16px 8px}img{display:block}</style><main>${pictures.join('')}</main>`);
     await page.locator('img').evaluateAll(images => Promise.all(images.map(image => image.decode())));
-    await page.locator('main').screenshot({ path: 'playwright-results/readme.png' });
+    await page.locator('main').screenshot({ path: `playwright-results/flyout.${lang}.png` });
   } finally {
     await context.close();
   }
