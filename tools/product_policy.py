@@ -5,6 +5,7 @@
 """Run from the product root. Successful --release writes only the publishable body."""
 
 import argparse
+import json
 import os
 import re
 import subprocess
@@ -19,8 +20,48 @@ def require(ok, rule, detail):
         raise SystemExit(f"{rule}: {detail}")
 
 
-def message(text, pr=False):
+REPLAYS = {"a6ddf145189d70d5b94e7ece37ae10d0d49ba309": "c22b2f3af6e1f2a7fdde3235cb89e57df9e52034"}
+
+
+def github(path):
+    return json.loads(subprocess.check_output(
+        ["gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/{path}"]
+    ))
+
+
+def verified_update(title, sha, pr, login):
+    if not sha:
+        return False
+    if re.fullmatch(r"chore\(deps(?:-dev)?\): bump .+", title):
+        bot = "dependabot[bot]"
+    elif re.fullmatch(r"chore\(bucket\): update `[^`]+` to `[^`]+`(?: \(#\d+\))?", title):
+        bot = "github-actions[bot]"
+    else:
+        return False
+    if pr and login != bot:
+        return False
+
+    # Replayed squash commits have a maintainer signature. Verify the original PR by exact SHA.
+    original = sha if pr else REPLAYS.get(sha, sha)
+    commit = github(f"commits/{original}")
+    if not (commit["sha"] == original and commit["commit"]["verification"]["verified"]
+            and (commit["author"] or {}).get("login") == bot
+            and (commit["committer"] or {}).get("login") == "web-flow"):
+        return False
+    if pr:
+        return True
+    match = re.search(r" \(#(\d+)\)$", title)
+    if match:
+        pull = github(f"pulls/{match[1]}")
+        return pull["user"]["login"] == bot and pull["merge_commit_sha"] == original and pull["merged"]
+    return any(p["user"]["login"] == bot and p["head"]["sha"] == original
+               for p in github(f"commits/{original}/pulls"))
+
+
+def message(text, pr=False, sha=None, login=None):
     title, _, body = text.partition("\n")
+    if len(title) > 72 and verified_update(title, sha, pr, login):
+        return
     pattern = r"(?:feat|fix|perf|refactor|docs|style|test|build|ci|chore|revert)\([a-z0-9][a-z0-9.-]*\)!?: [a-z].*"
     require(
         len(title) <= 72 and re.fullmatch(pattern, title), "commit-header-length", title
@@ -34,7 +75,8 @@ def message(text, pr=False):
             "",
             body,
         )
-        require(re.search(r"\w", residue), "commit-pr-body-nonempty", title)
+        require(re.search(r"\w", residue) or verified_update(title, sha, pr, login),
+                "commit-pr-body-nonempty", title)
 
 
 def dependabot(path):
@@ -269,7 +311,8 @@ if __name__ == "__main__":
     if args.message is not None:
         message(args.message)
     elif args.pr:
-        message(os.environ["PR_TITLE"] + "\n\n" + os.environ["PR_BODY"], True)
+        message(os.environ["PR_TITLE"] + "\n\n" + os.environ["PR_BODY"], True,
+                os.getenv("PR_HEAD"), os.getenv("PR_LOGIN"))
     elif args.release:
         notes(args.release)
     else:

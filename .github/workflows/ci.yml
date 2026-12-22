@@ -87,7 +87,7 @@ jobs:
             test "$result" = "$expected"
           done
   policy-check:
-    uses: Hezric/Linen/.github/workflows/project-policy.yml@v0.3.3
+    uses: Hezric/Linen/.github/workflows/project-policy.yml@3fb932dde8ddebdfdb71389ff70b6b7d3920bb57
   policy:
     needs: policy-check
     if: always()
