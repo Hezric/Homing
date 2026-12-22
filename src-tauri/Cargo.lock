@@ -1963,7 +1963,7 @@ dependencies = [
 [[package]]
 name = "linen-tray"
 version = "0.3.3"
-source = "git+https://github.com/Hezric/Linen.git?tag=v0.3.3#988a1afffe776e617e0113cc1da5ceb94bd6b771"
+source = "git+https://github.com/Hezric/Linen.git?tag=v0.3.3#3fb932dde8ddebdfdb71389ff70b6b7d3920bb57"
 dependencies = [
  "serde",
  "tauri",
