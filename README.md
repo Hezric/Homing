@@ -7,8 +7,14 @@
 
 <p align="center"><img src="docs/images/flyout.en.png" width="864" alt="Homing flyout in light and dark themes"><br><sub>Browser preview with simulated networks. Windows uses its native material.</sub></p>
 
+After a sleep/wake cycle or a router reboot, a Windows PC can sit disconnected—or drift onto the wrong network—leaving you offline or locked out of a remote session. Homing quietly watches a saved Windows Wi-Fi network from the tray and asks Windows to reconnect whenever it slips away, with a one-click pause when you want to stay elsewhere.
 
-Homing keeps a saved Windows Wi-Fi network within reach. When the target is absent, it asks Windows to reconnect; a small tray flyout shows the connection and lets you pause.
+| Capability | Homing | Windows auto-connect | Hand-written `netsh` scheduled task |
+| --- | :---: | :---: | :---: |
+| Keeps retrying after router reboots or dropouts | ✓ | ✗ | ✓ |
+| Re-enables a software-off Wi-Fi radio before reconnecting | ✓ | ✗ | ✗ |
+| Tray status, saved-network picker, and timed pause | ✓ | ✗ | ✗ |
+| Works without Location permission or password prompts | ✓ | ✓ | ✓ |
 
 ## Install
 
@@ -38,13 +44,13 @@ https://github.com/vercel-labs/skills; Node.js 22.20+). Verify its path and cont
 
 ## Use
 
-Click the tray icon, open settings and choose a network already saved in Windows. Repeated clicks during opening keep the pending flyout open; a click after opening completes closes it. **Use current** fills the draft; **Save** applies it and enables reconnect.
+Click the tray icon, open settings, and pick a Wi-Fi network already saved in Windows. **Use current** fills in the network you are on; **Save** applies it and enables reconnect.
 
-Matching is a case-sensitive substring of observed network names; `Home` also matches `MyHome5G`. If Windows turns off the software Wi-Fi radio, Homing tries to enable it before reconnecting. Hardware switches and global airplane mode remain under your control. Homing does not scan for networks or request passwords.
+If Windows turns off the software Wi-Fi switch, Homing tries to turn it back on before reconnecting. Hardware switches and global airplane mode stay under your control. Homing never scans for networks or asks for passwords.
 
-Pause stops reconnect requests; restarting resumes them. Settings default to `%APPDATA%\Homing\Homing.toml`.
+Pause stops reconnect requests, and restarting resumes them. Settings default to `%APPDATA%\Homing\Homing.toml`.
 
-Scoop enables portable data automatically. Outside Scoop, stop the app and create an empty `portable` file beside the executable; settings then use `data/Homing.toml`. See the behavior guide below before migrating existing settings.
+Scoop enables portable data automatically. Outside Scoop, stop the app and create an empty `portable` file beside the executable; settings then use `data/Homing.toml`. See the behavior guide below for exact matching rules, retry timing, and migration steps.
 
 [Usage and behavior](https://github.com/Hezric/Homing/blob/main/docs/features/wifi-reconnect.md)
 
