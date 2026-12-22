@@ -7,8 +7,14 @@
 
 <p align="center"><img src="docs/images/flyout.zh-CN.png" width="864" alt="Homing 浅色与深色浮窗"><br><sub>使用模拟网络的浏览器预览；Windows 中使用原生材质。</sub></p>
 
+休眠唤醒或是路由器重启之后，Windows 电脑有时会静静掉线，或者悄悄连去别的网络——让人白白断联，远程主机甚至从此失联。Homing 守在系统托盘里，盯住你在 Windows 中已保存的目标 Wi-Fi：一旦断开或走偏，它就会请系统重新连回；想临时切去别的网络，一键即可暂停。
 
-Homing 守候 Windows 中已保存的 Wi-Fi。目标网络不在时，它会请系统重新连接；小小的托盘面板可以查看连接状态，也可以暂停守护。
+| 能力 | Homing | Windows 自带自动连接 | 手写 `netsh` 计划任务 |
+| --- | :---: | :---: | :---: |
+| 路由器重启或掉线后持续尝试重连 | ✓ | ✗ | ✓ |
+| 软件 Wi-Fi 被关时先尝试恢复再重连 | ✓ | ✗ | ✗ |
+| 托盘状态面板、网络选择与定时暂停 | ✓ | ✗ | ✗ |
+| 不申请定位权限，也不索要网络密码 | ✓ | ✓ | ✓ |
 
 ## 安装
 
@@ -37,13 +43,13 @@ npx skills add Hezric/Homing -g（Vercel skills CLI，https://github.com/vercel-
 
 ## 使用
 
-单击托盘图标，打开设置，选择 Windows 已保存的网络。打开过程中连续点击会保留打开请求，面板展开完成后再点击即可关闭。**使用当前**只填入草稿，点击**保存**才生效并启用重连。
+单击托盘图标，打开设置，选择 Windows 中已保存的网络。点**使用当前**会填入此刻连接的网络，点**保存**才会生效并启用重连。
 
-匹配已观测网络名称时区分大小写，按子串匹配：`Home` 也会匹配 `MyHome5G`。Windows 的软件 Wi-Fi 开关关闭时，Homing 会尝试先开启再重连。硬件开关与全局飞行模式仍由你控制。Homing 不扫描网络，也不索要密码。
+如果 Windows 关掉了软件 Wi-Fi 开关，Homing 会尝试先打开它再重连；硬件开关与全局飞行模式仍完全由你控制。Homing 不扫描网络，也不会索要密码。
 
-暂停会停止重连请求，重启后恢复。设置默认保存在 `%APPDATA%\Homing\Homing.toml`。
+暂停会停止重连请求，重启后自动恢复。设置默认保存在 `%APPDATA%\Homing\Homing.toml`。
 
-Scoop 会自动启用便携数据。手动使用时，先停止程序，在 exe 旁建立空文件 `portable`，设置便会改用旁边的 `data/Homing.toml`。迁移现有设置前请阅读下方行为说明。
+Scoop 会自动启用便携数据。手动使用时，先停止程序，在 exe 旁建立空文件 `portable`，设置便会改用旁边的 `data/Homing.toml`。了解具体匹配规则、重试节奏和迁移步骤，请参阅下方说明。
 
 [使用与行为](https://github.com/Hezric/Homing/blob/main/docs/features/wifi-reconnect.md)
 
