@@ -2,8 +2,9 @@ node_modules/
 dist/
 src-tauri/target/
 src-tauri/gen/
-.agent-state/
-.local-state/
+/.agent-state/
+/.local-state/
+/.config/truing/verdicts.json
 *.log
 
 playwright-results/
