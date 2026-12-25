@@ -8,6 +8,12 @@ repository = "https://github.com/Hezric/Homing"
 
 [lib]
 name = "homing"
+doctest = false
+
+[[bin]]
+name = "homing"
+path = "src/main.rs"
+test = false
 
 [build-dependencies]
 tauri-build = { version = "2.7.4", features = [] }

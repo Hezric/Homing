@@ -8,7 +8,7 @@
     "build": "vp build",
     "preview": "vp preview --host 127.0.0.1 --port 1420 --strictPort",
     "test": "node --test src/*.test.js",
-    "test:browser": "vp exec playwright test",
+    "test:browser": "playwright test",
     "tauri": "tauri",
     "icons": "node scripts/tray-icons.mjs",
     "build:app": "pwsh -NoProfile -File scripts/with-build-cache.ps1 vp exec tauri build --ci --no-bundle -- --locked",

@@ -4,6 +4,14 @@ import { mockState, mockSavedNetworks } from "../../src/state.js";
 
 test.use({ reducedMotion: "no-preference", deviceScaleFactor: 2 });
 
+async function waitAnimations(page) {
+  await page.evaluate(async () => {
+    await new Promise((r) => requestAnimationFrame(r));
+    await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {})));
+    await new Promise((r) => requestAnimationFrame(r));
+  });
+}
+
 async function sampleMotion(page, action, selector = "footer") {
   await page.evaluate((selector) => {
     window.motionFrames = [];
@@ -25,7 +33,12 @@ async function sampleMotion(page, action, selector = "footer") {
     sample();
   }, selector);
   await action();
-  await page.waitForTimeout(350);
+  const hasNative = await page.evaluate(() => window.isTauri === true);
+  if (hasNative) {
+    await page.waitForTimeout(350);
+  } else {
+    await waitAnimations(page);
+  }
   const frames = await page.evaluate(() => { window.samplingMotion = false; return window.motionFrames; });
   const framePath = test.info().outputPath(`motion-${test.info().attachments.length}.json`);
   await writeFile(framePath, JSON.stringify(frames));
@@ -45,7 +58,7 @@ for (const [lang, theme] of [["en", "light"], ["zh", "dark"]]) {
   test(`mock expands upward and keeps its screen bottom and footer fixed (${lang}, ${theme})`, async ({ page }) => {
     await page.goto(`/?lang=${lang}&theme=${theme}`);
     await page.evaluate(() => document.fonts.ready);
-    await page.waitForTimeout(250);
+    await waitAnimations(page);
     const open = await sampleMotion(page, () => page.locator("#gear").click());
     expectFixedBottom(open);
     for (let i = 1; i < open.length; i++) expect(open[i].top).toBeLessThanOrEqual(open[i - 1].top + 1);
@@ -107,6 +120,7 @@ test("native resize replies keep the footer at the same simulated screen coordin
 
 test("focus preserves text geometry and suggestions expand and collapse below the input", async ({ page }) => {
   await page.goto("/?view=settings");
+  await waitAnimations(page);
   const geometry = selector => page.locator(selector).evaluate(el => {
     const s = getComputedStyle(el), r = el.getBoundingClientRect();
     return { center: (r.height + parseFloat(s.borderTopWidth) + parseFloat(s.paddingTop) - parseFloat(s.borderBottomWidth) - parseFloat(s.paddingBottom)) / 2,
@@ -116,7 +130,7 @@ test("focus preserves text geometry and suggestions expand and collapse below th
     await page.locator("#gear").focus();
     const before = await geometry(selector);
     await page.locator(selector).focus();
-    await page.waitForTimeout(250);
+    await expect.poll(async () => (await geometry(selector)).bottom).not.toBe(before.bottom);
     const after = await geometry(selector);
     expect(after.center).toBe(before.center);
     expect(after.lineHeight).toBe(before.lineHeight);
@@ -137,7 +151,7 @@ test("focus preserves text geometry and suggestions expand and collapse below th
   expect(current.height).toBe(save.height);
   await page.locator("#profile").fill("");
   await page.locator("#gear").focus();
-  await page.waitForTimeout(250);
+  await waitAnimations(page);
   const open = await sampleMotion(page, () => page.locator("#profile").focus(), "#profile-popup");
   const height = open.at(-1).height;
   expect(open.some(f => f.height > 1 && f.height < height - 1)).toBe(true);
@@ -148,14 +162,14 @@ test("focus preserves text geometry and suggestions expand and collapse below th
 });
 test("rapid settings switches never paint both pages over each other", async ({ page }) => {
   await page.goto("/");
-  await page.waitForTimeout(250);
+  await waitAnimations(page);
   await page.evaluate(() => {
     window.overlapFrames=[];window.samplingOverlap=true;
     const painted=label=>Array.from(document.querySelectorAll("#views *")).some(el=>el.childElementCount===0&&el.textContent===label&&el.getBoundingClientRect().height>0&&getComputedStyle(el).visibility!=="hidden"&&getComputedStyle(el).display!=="none"&&Number(getComputedStyle(el.closest("section")).opacity)>.05);
     const sample=()=>{window.overlapFrames.push(painted("Saved Wi-Fi network")&&painted("Reconnect to"));if(window.samplingOverlap)requestAnimationFrame(sample);};sample();
   });
   for(let i=0;i<6;i++){await page.locator("#gear").click();await page.waitForTimeout(65);}
-  await page.waitForTimeout(250);
+  await waitAnimations(page);
   const overlap=await page.evaluate(()=>{window.samplingOverlap=false;return window.overlapFrames;});
   expect(overlap.some(Boolean)).toBe(false);
 });
