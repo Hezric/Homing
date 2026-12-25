@@ -54,6 +54,13 @@ pub struct Worker {
 }
 impl Worker {
     pub fn request(&self, action: Option<Action>) -> Result<Snapshot, String> {
+        self.request_with_timeout(action, Duration::from_secs(5))
+    }
+    fn request_with_timeout(
+        &self,
+        action: Option<Action>,
+        timeout: Duration,
+    ) -> Result<Snapshot, String> {
         let wait_for_save = matches!(
             &action,
             Some(Action::SetNetwork { .. } | Action::UseCurrentNetwork)
@@ -67,7 +74,7 @@ impl Worker {
             return receive.recv().map_err(|_| "Wi-Fi watcher is unavailable")?;
         }
         receive
-            .recv_timeout(Duration::from_secs(5))
+            .recv_timeout(timeout)
             .map_err(|_| "Wi-Fi watcher did not respond")?
     }
     pub fn networks(&self) -> Result<crate::networks::NetworkChoices, String> {
@@ -293,20 +300,32 @@ mod tests {
         let (sender, receive) = mpsc::channel();
         let server = std::thread::spawn(move || {
             if let Message::Request(_, Some(reply)) = receive.recv().unwrap() {
-                std::thread::sleep(Duration::from_millis(5100));
+                std::thread::sleep(Duration::from_millis(30));
                 let _ = reply.send(Err("networkNotSaved".into()));
             } else {
                 panic!("expected explicit update");
+            }
+            if let Message::Request(None, Some(reply)) = receive.recv().unwrap() {
+                std::thread::sleep(Duration::from_millis(30));
+                let _ = reply.send(Err("late".into()));
+            } else {
+                panic!("expected snapshot request");
             }
         });
         let worker = Worker {
             sender,
             thread: Mutex::new(None),
         };
-        let result = worker.request(Some(Action::SetNetwork {
-            network: "Home Wi-Fi".into(),
-        }));
-        server.join().unwrap();
+        let timeout = Duration::from_millis(10);
+        let result = worker.request_with_timeout(
+            Some(Action::SetNetwork {
+                network: "Home Wi-Fi".into(),
+            }),
+            timeout,
+        );
         assert!(matches!(result, Err(error) if error == "networkNotSaved"));
+        let snapshot = worker.request_with_timeout(None, timeout);
+        assert!(matches!(snapshot, Err(error) if error == "Wi-Fi watcher did not respond"));
+        server.join().unwrap();
     }
 }

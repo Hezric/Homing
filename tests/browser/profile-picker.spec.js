@@ -229,6 +229,7 @@ test("a slow saved target reply preserves a later draft and reports its committe
       },
     };
   });
+  await page.clock.install();
   await page.goto("/");
   await expect(page.locator("body")).toHaveClass(/presented/);
   await page.locator("#gear").click();
@@ -237,7 +238,7 @@ test("a slow saved target reply preserves a later draft and reports its committe
   await page.locator("#save-profile").click();
   await page.waitForFunction(() => window.__TEST_WIFI__.pending !== null);
   await input.fill("Office Wi-Fi");
-  await page.waitForTimeout(5100);
+  await page.clock.fastForward(5100);
   await expect(input).toHaveValue("Office Wi-Fi");
   await expect(page.locator("#profile-error")).toBeHidden();
   await expect(page.locator("#save-profile")).toBeDisabled();
@@ -270,7 +271,8 @@ test("focusing a ready network field keeps Use current continuously available", 
       .observe(document.querySelector("#use-current-profile"), { attributes:true, attributeFilter:["disabled"], attributeOldValue:true });
   });
   await page.locator("#profile").focus();
-  await page.waitForTimeout(250);
+  await expect(page.locator("#profile")).toHaveAttribute("aria-busy", "false");
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   expect(await page.evaluate(() => window.currentAvailabilityChanges)).toEqual([]);
   await expect(current).toBeEnabled();
 });
