@@ -1,4 +1,4 @@
-<!-- hezric-kit: rev=4 -->
+<!-- hezric-kit: rev=5 -->
 # Scope
 
 Homing is a Windows-only Rust + Tauri tray app that keeps a saved Wi-Fi network reachable. Keep all network operations behind `WifiBackend` and test with simulated networks; never disconnect, reconnect or launch with an existing configuration while remote sessions are active.
