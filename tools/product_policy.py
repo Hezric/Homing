@@ -172,6 +172,22 @@ def documents(root, package, private):
     tracked_files = None
     if not package:
         dependabot(root / ".github/dependabot.yml")
+        if root == Path(__file__).resolve().parents[1]:
+            for source in (root / "src-tauri/src").rglob("*.rs"):
+                if source != root / "src-tauri/src/wifi.rs":
+                    require(not re.search(r"\b(?:Wlan\w+\s*\(|netsh\b)", source.read_text("utf8"), re.I),
+                            "keep native network operations in the Wi-Fi backend", source)
+            config = json.loads((root / "src-tauri/tauri.conf.json").read_text(encoding="utf8"))
+            require(config["app"].get("windows") == [], "set app.windows to [] for tray-only startup", root)
+            rules = root / ".config/truing"
+            public = (rules / "packs/readme-public.yaml").read_text(encoding="utf8").partition("rules:\n")[2]
+            require(public and (rules / "rubric.yaml").read_text(encoding="utf8").partition("rules:\n")[2].startswith(public),
+                    "copy the public README rule from the tracked pack into the rubric", rules)
+            # Truing 0.1 splits whole files at blank lines. Keep the overview together.
+            for path in readmes:
+                intro = re.split(r"(?m)^## ", path.read_text(encoding="utf8"), maxsplit=1)[0]
+                lines = [line for line in intro.splitlines() if line.strip() and not line.lstrip().startswith("<")]
+                (rules / ("overview-" + path.name)).write_text("\n".join(lines), encoding="utf8")
         tracked_files = [
             name
             for name in subprocess.check_output(["git", "ls-files", "-z"], cwd=root)

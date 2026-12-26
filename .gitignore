@@ -8,3 +8,4 @@ src-tauri/gen/
 *.log
 
 playwright-results/
+/.config/truing/overview-README*.md

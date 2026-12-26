@@ -9,11 +9,11 @@ Start with [README](README.md). Before changing reconnect, settings or flyout be
 
 ## Verification
 
-With Windows 11, Rust, Node.js, WebView2 and Vite+ prepared as in [build from source](CONTRIBUTING.md#build-from-source), run `vp install --frozen-lockfile`, `vp run test`, `vp run test:rust` and `vp run build:app`; run local Cargo and Tauri commands through `pwsh -NoProfile -File scripts/with-build-cache.ps1 <tool> <arguments>`. Build verification reads file metadata without launching. Run `python -B tools/test_product_policy.py` and `python -B tools/product_policy.py` offline. Run `truing validate .` locally and `truing run .` before landing. Keep `.config/truing/rubric.yaml` synchronized with the tracked packs.
+With Windows 11, Rust, Node.js, WebView2 and Vite+ prepared as in [build from source](CONTRIBUTING.md#build-from-source), run `vp install --frozen-lockfile`, `vp run test`, `vp run test:rust` and `vp run build:app`; run local Cargo and Tauri commands through `pwsh -NoProfile -File scripts/with-build-cache.ps1 <tool> <arguments>`. Build verification reads file metadata without launching. Run `python -B tools/test_product_policy.py` and `python -B tools/product_policy.py` offline. Run `truing validate .` locally and `truing run .` before landing.
 
 ## Capability contracts
 
-Update the corresponding `docs/features/` contract and its tests together. Preserve the case-sensitive literal substring matching and one-second/61-second retry timing. Keep startup external; keep Tauri's initial window list empty and destroy the flyout on dismissal.
+Update the corresponding `docs/features/` contract and its tests together. Keep startup external and destroy the flyout on dismissal.
 
 ## Public collaboration
 
