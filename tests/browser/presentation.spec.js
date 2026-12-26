@@ -34,7 +34,7 @@ for (const lang of ['en', 'zh-CN']) test(`README shows the real mock flyout in b
     await page.setViewportSize({ width: 864, height: 700 });
     await page.setContent(`<style>body{margin:0;background:#e7e9ec}main{display:flex;gap:16px;padding:24px 32px 20px;width:864px;box-sizing:border-box}figure{margin:0;width:392px}figcaption{font:12px/20px system-ui;color:#58606b;letter-spacing:.08em;padding:0 16px 8px}img{display:block}</style><main>${pictures.join('')}</main>`);
     await page.locator('img').evaluateAll(images => Promise.all(images.map(image => image.decode())));
-    await page.locator('main').screenshot({ path: `playwright-results/flyout.${lang}.png` });
+    await page.locator('main').screenshot({ path: `${test.info().project.outputDir}/flyout.${lang}.png` });
   } finally {
     await context.close();
   }
@@ -60,7 +60,7 @@ test('tray artwork beside Segoe Fluent system glyphs at physical pixel sizes', a
       await page.setContent(`<style>@font-face{font-family:Fluent;src:url(data:font/ttf;base64,${font})}body{margin:0;background:${theme === 'dark' ? '#242424' : '#f3f3f3'};color:${ink};font:11px system-ui}main{padding:24px}h1{font-size:16px;font-weight:500}.row{display:grid;grid-template-columns:120px repeat(5,100px);align-items:center;min-height:68px;border-bottom:1px solid ${theme === 'dark' ? '#444' : '#ddd'}}.row>span{text-align:center;display:flex;align-items:center;justify-content:center}.system{font-family:Fluent;font-weight:400}img{display:block}</style><main><h1>${name} · ${theme} · 1 image pixel = 1 display pixel</h1>${rows}</main>`);
       await page.evaluate(() => document.fonts.ready);
       expect(await page.evaluate(() => document.fonts.check('16px Fluent', '\ue701\ue7f6'))).toBe(true);
-      await page.locator('main').screenshot({ path: `playwright-results/tray-weight-${theme}.png` });
+      await page.locator('main').screenshot({ path: `${test.info().project.outputDir}/tray-weight-${theme}.png` });
     }
   } finally {
     await context.close();

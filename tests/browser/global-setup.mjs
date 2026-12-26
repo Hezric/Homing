@@ -76,11 +76,13 @@ export default async function globalSetup() {
   });
   await new Promise((resolveListen, rejectListen) => {
     server.once("error", rejectListen);
-    server.listen(1438, "127.0.0.1", resolveListen);
+    server.listen(0, "127.0.0.1", resolveListen);
   });
+  process.env.HOMING_TEST_URL = `http://127.0.0.1:${server.address().port}`;
 
   // Launch a single bundled headless Chromium instance shared across all workers
   // to avoid repeated profile launches on Windows.
+  server.unref();
   const browserServer = await chromium.launchServer({
     headless: true,
     args: [
@@ -95,7 +97,10 @@ export default async function globalSetup() {
   process.env.HOMING_PW_WS = browserServer.wsEndpoint();
 
   return async () => {
-    await browserServer.close();
-    await new Promise((resolveClose) => server.close(resolveClose));
+    try {
+      await browserServer.close();
+    } finally {
+      await new Promise((resolveClose) => server.close(resolveClose));
+    }
   };
 }

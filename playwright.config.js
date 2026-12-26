@@ -6,7 +6,7 @@ export default defineConfig({
   fullyParallel: true,
   workers: 5,
   use: {
-    baseURL: "http://127.0.0.1:1438",
+    baseURL: process.env.HOMING_TEST_URL,
     viewport: { width: 400, height: 620 },
     reducedMotion: "reduce",
     headless: true,

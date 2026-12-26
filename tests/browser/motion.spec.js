@@ -33,12 +33,8 @@ async function sampleMotion(page, action, selector = "footer") {
     sample();
   }, selector);
   await action();
-  const hasNative = await page.evaluate(() => window.isTauri === true);
-  if (hasNative) {
-    await page.waitForTimeout(350);
-  } else {
-    await waitAnimations(page);
-  }
+  await waitAnimations(page);
+  await page.waitForFunction(() => !window.isTauri || window.resizeSettled);
   const frames = await page.evaluate(() => { window.samplingMotion = false; return window.motionFrames; });
   const framePath = test.info().outputPath(`motion-${test.info().attachments.length}.json`);
   await writeFile(framePath, JSON.stringify(frames));
@@ -92,7 +88,12 @@ test("native resize replies keep the footer at the same simulated screen coordin
         if (command === "plugin:event|listen") return 1;
         if (command === "snapshot") return state;
         if (command === "saved_networks") return catalog;
-        if (command === "resize_flyout") return window.resizeViewport(args.height, args.reserve, args.settled);
+        if (command === "resize_flyout") {
+          window.resizeSettled = false;
+          const layout = await window.resizeViewport(args.height, args.reserve, args.settled);
+          window.resizeSettled = args.settled === true;
+          return layout;
+        }
         if (["prepare_flyout", "present_flyout", "dismiss_flyout"].includes(command)) return;
         throw Error(`Unexpected simulated command ${command}`);
       },
@@ -164,12 +165,21 @@ test("rapid settings switches never paint both pages over each other", async ({ 
   await page.goto("/");
   await waitAnimations(page);
   await page.evaluate(() => {
-    window.overlapFrames=[];window.samplingOverlap=true;
-    const painted=label=>Array.from(document.querySelectorAll("#views *")).some(el=>el.childElementCount===0&&el.textContent===label&&el.getBoundingClientRect().height>0&&getComputedStyle(el).visibility!=="hidden"&&getComputedStyle(el).display!=="none"&&Number(getComputedStyle(el.closest("section")).opacity)>.05);
-    const sample=()=>{window.overlapFrames.push(painted("Saved Wi-Fi network")&&painted("Reconnect to"));if(window.samplingOverlap)requestAnimationFrame(sample);};sample();
+    window.overlapFrames = [];
+    window.samplingOverlap = true;
+    const sections = ["network-view", "settings"].map(id => document.getElementById(id));
+    const painted = section => section.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+      && section.getBoundingClientRect().height > 0 && Number(getComputedStyle(section).opacity) > .05;
+    const sample = () => {
+      window.overlapFrames.push(sections.map(painted));
+      if (window.samplingOverlap) requestAnimationFrame(sample);
+    };
+    sample();
   });
   for(let i=0;i<6;i++){await page.locator("#gear").click();await page.waitForTimeout(65);}
   await waitAnimations(page);
   const overlap=await page.evaluate(()=>{window.samplingOverlap=false;return window.overlapFrames;});
-  expect(overlap.some(Boolean)).toBe(false);
+  expect(overlap).toContainEqual([true, false]);
+  expect(overlap).toContainEqual([false, true]);
+  expect(overlap).not.toContainEqual([true, true]);
 });
