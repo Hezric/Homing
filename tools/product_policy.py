@@ -146,21 +146,6 @@ def parse(path):
     return text, Links(visible)
 
 
-def _local_state_ignored(root):
-    gitignore = root / ".gitignore"
-    if gitignore.is_file() and not (root / ".local-state/.gitignore").exists():
-        lines = [line.strip() for line in gitignore.read_text(encoding="utf8").splitlines()]
-        if not any(line.startswith("!") for line in lines) and any(
-            line in {".local-state/", "/.local-state/", ".local-state", "/.local-state"}
-            for line in lines
-        ):
-            return True
-    return (
-        subprocess.run(["git", "check-ignore", "-q", ".local-state/probe"], cwd=root).returncode
-        == 0
-    )
-
-
 def documents(root, package, private):
     root = root.resolve()
     pair = "readme-bilingual-pair"
@@ -197,10 +182,12 @@ def documents(root, package, private):
         ]
         if not private:
             require(
-                _local_state_ignored(root)
-                and not any(name.startswith(".local-state/") for name in tracked_files),
+                not any(
+                    name.split("/", 1)[0] in {".local-state", ".agent-state"}
+                    for name in tracked_files
+                ),
                 privacy,
-                ".local-state/",
+                "checkout-local state",
             )
     docs = {p: parse(p) for p in readmes}
     for i, p in enumerate(readmes):

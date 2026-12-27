@@ -8,6 +8,6 @@ export default defineConfig({
   },
   optimizeDeps: { exclude: ["linen-ui"] },
   clearScreen: false,
-  server: { strictPort: true, watch: { ignored: ["**/src-tauri/**", "**/.local-state/**"] } },
+  server: { strictPort: true, watch: { ignored: ["**/src-tauri/**"] } },
   build: { target: "es2022" },
 });
