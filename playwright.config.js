@@ -1,7 +1,8 @@
 import { defineConfig } from "@playwright/test";
+const run = (process.env.HOMING_BROWSER_RUN ||= `${process.pid}-${Date.now()}`);
 export default defineConfig({
   testDir: "./tests/browser",
-  outputDir: process.env.HOMING_BROWSER_ARTIFACTS || "playwright-results",
+  outputDir: process.env.HOMING_BROWSER_ARTIFACTS || `playwright-results/${run}`,
   globalSetup: "./tests/browser/global-setup.mjs",
   fullyParallel: true,
   workers: 5,
