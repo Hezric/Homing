@@ -95,3 +95,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: test '${{ needs.policy-check.result }}' = success
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate Truing rules and golden cases
+        run: |
+          archive="$RUNNER_TEMP/truing-linux-x86_64.tar.gz"
+          wget -q -O "$archive" https://github.com/Hezric/Truing/releases/download/v0.2.0/truing-linux-x86_64.tar.gz
+          echo "62e42c8cea3a38db7bfe94ab250f00b68028df1620c1884d1b3555377568f61b  $archive" | sha256sum --check -
+          tar -xzf "$archive" -C "$RUNNER_TEMP" truing
+          "$RUNNER_TEMP/truing" validate .

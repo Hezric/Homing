@@ -29,7 +29,7 @@ Or download the Windows x64 archive from [Releases](https://github.com/Hezric/Ho
 
 ## Use with an agent
 
-Give your agent this prompt.
+Copy this installation prompt to your agent.
 
 ```text
 Install Homing from https://github.com/Hezric/Homing/releases/latest.

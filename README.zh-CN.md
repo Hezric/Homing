@@ -29,7 +29,7 @@ scoop install zephyr/homing
 
 ## 交给智能体
 
-把下面这段话交给智能体。
+将下面的安装提示复制给你的智能体。
 
 ```text
 从 https://github.com/Hezric/Homing/releases/latest 安装 Homing。

@@ -1,5 +1,7 @@
-<!-- hezric-kit: rev=5 -->
+<!-- hezric-kit: rev=9 -->
 # Scope
+
+GitHub hosts the canonical public product repository at Hezric/Homing.
 
 Homing is a Windows-only Rust + Tauri tray app that keeps a saved Wi-Fi network reachable. Keep all network operations behind `WifiBackend` and test with simulated networks; never disconnect, reconnect or launch with an existing configuration while remote sessions are active.
 
@@ -16,6 +18,8 @@ With Windows 11, Rust, Node.js, WebView2 and Vite+ prepared as in [build from so
 Update the corresponding `docs/features/` contract and its tests together. Keep startup external and destroy the flyout on dismissal.
 
 ## Public collaboration
+
+Obtain a one-time PIN before opening a public issue, pull request or discussion. Sign commits and release tags with SSH. Direct updates to linear main require verified signatures and green checks for the exact commit.
 
 Public source, issues, PRs, commits, and documentation are English; `README.zh-CN.md` is the synchronized Chinese version of authoritative `README.md`, phrased natively rather than translated literally. The README and the GitHub About description keep a literary, humane voice; commands, options, and facts stay exact.
 
